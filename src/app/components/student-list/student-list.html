@@ -1,0 +1,83 @@
+<div class="container">
+  <div *ngIf="message" class="alert">{{ message }}</div>
+
+  <div class="box">
+    <h3>{{ isEditMode ? 'Edit Student' : 'Add Student' }}</h3>
+
+    <form #studentForm="ngForm" (ngSubmit)="saveStudent(studentForm)">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" name="fullName" [(ngModel)]="student.fullName" required minlength="2" #nameCtrl="ngModel" />
+        <small *ngIf="nameCtrl.invalid && nameCtrl.touched" class="error">
+          Full name is required (min 2 characters).
+        </small>
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" [(ngModel)]="student.email" required email #emailCtrl="ngModel" />
+        <small *ngIf="emailCtrl.invalid && emailCtrl.touched" class="error">
+          Enter a valid email address.
+        </small>
+      </div>
+
+      <div class="field">
+        <label>Course</label>
+        <input type="text" name="course" [(ngModel)]="student.course" required placeholder="e.g. Java, Angular" #courseCtrl="ngModel" />
+        <small *ngIf="courseCtrl.invalid && courseCtrl.touched" class="error">
+          Course is required.
+        </small>
+      </div>
+
+      <div class="field">
+        <label>Age</label>
+        <input type="number" name="age" [(ngModel)]="student.age" required min="16" max="100" #ageCtrl="ngModel" />
+        <small *ngIf="ageCtrl.invalid && ageCtrl.touched" class="error">
+          Age must be between 16 and 100.
+        </small>
+      </div>
+
+      <button type="submit" [disabled]="studentForm.invalid" class="btn-save">
+        {{ isEditMode ? 'Update' : 'Add' }}
+      </button>
+      <button type="button" *ngIf="isEditMode" (click)="resetForm(studentForm)" class="btn-cancel">
+        Cancel
+      </button>
+    </form>
+  </div>
+
+  <div class="box">
+    <div class="top-row">
+      <h3>Student Records</h3>
+      <input type="text" [(ngModel)]="searchTerm" placeholder="Search by name, email or course..." class="search" />
+    </div>
+
+    <p *ngIf="filteredStudents.length === 0" class="empty">No matching students found.</p>
+
+    <table *ngIf="filteredStudents.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Course</th>
+          <th>Age</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of filteredStudents">
+          <td>{{ s.id }}</td>
+          <td>{{ s.fullName }}</td>
+          <td>{{ s.email }}</td>
+          <td>{{ s.course }}</td>
+          <td>{{ s.age }}</td>
+          <td>
+            <button (click)="editStudent(s)" class="btn-edit">Edit</button>
+            <button (click)="deleteStudent(s)" class="btn-delete">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
